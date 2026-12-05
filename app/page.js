@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FolderPlus, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
@@ -21,6 +21,15 @@ export default function Home() {
   const [exportOpen, setExportOpen] = useState(false);
   const [embedOpen, setEmbedOpen] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [robotEnabled, setRobotEnabled] = useState(true);
+  useEffect(() => {
+    try { setRobotEnabled(localStorage.getItem("sourcework-robot") !== "off"); } catch {}
+  }, []);
+  function toggleRobot() {
+    const next = !robotEnabled;
+    setRobotEnabled(next);
+    try { localStorage.setItem("sourcework-robot", next ? "on" : "off"); } catch {}
+  }
   // The lab robot reacts to what's really happening: uploads, the answer stream, typing, errors,
   // and (through cue) your own actions: picking a project or a document, opening a preview.
   const [robot, cue] = useRobot({
@@ -50,6 +59,8 @@ export default function Home() {
           workspace.selectProject(id);
           cue("explore", "projects", `Exploring ${workspace.projects.find((project) => project.id === id)?.name}…`);
         }}
+        robotEnabled={robotEnabled}
+        onToggleRobot={toggleRobot}
         onCreate={async (name) => {
           const created = await workspace.createProject(name);
           if (created) cue("explore", "projects", `New project "${name}", let's fill it`);
@@ -58,7 +69,7 @@ export default function Home() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <ProjectHeader project={selected} busy={busy} onExport={() => setExportOpen(true)} onEmbed={() => setEmbedOpen(true)} onDelete={workspace.removeProject} />
+        <ProjectHeader key={selected?.id ?? "empty"} project={selected} busy={busy} onRename={workspace.renameProject} onExport={() => setExportOpen(true)} onEmbed={() => setEmbedOpen(true)} onDelete={workspace.removeProject} />
 
         {workspace.error && (
           <div role="alert" className="flex items-center justify-between gap-3 bg-destructive/10 px-5 py-2 text-sm text-destructive sm:px-9">
@@ -154,7 +165,7 @@ export default function Home() {
       </div>
 
       {/* one robot for the whole page: it glides between its home (the vault), the shredder and the chat */}
-      {selected && (
+      {selected && robotEnabled && (
         <AiRobot
           state={robot.state}
           spot={robot.spot}

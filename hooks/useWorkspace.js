@@ -100,6 +100,15 @@ export function useWorkspace() {
     });
   }
 
+  function renameProject(name) {
+    if (!selected) return Promise.resolve(false);
+    const projectId = selected.id;
+    return run("project-rename", async () => {
+      const { project } = await api(`/api/projects/${projectId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+      setProjects((items) => items.map((item) => item.id === projectId ? { ...item, name: project.name } : item));
+    });
+  }
+
   // Confirmation happens in the UI (ConfirmDelete) before these are called.
   function removeProject() {
     if (!selected) return;
@@ -316,7 +325,7 @@ export function useWorkspace() {
     },
     retryAsk: failedQuestion ? () => ask(failedQuestion) : null, // set after a question failed
     selectChatDocument: setChatDocumentId, // shows that file's own chat; the others are kept for when you switch back
-    selectProject, createProject, removeProject,
+    selectProject, createProject, renameProject, removeProject,
     uploadFiles, removeDocument, ask, loadPreview, previewExport, downloadExport, loadWidget, saveWidget,
     loadSummary, summarize, summarizeFromCard, deleteSummary, summarizing, summarized,
   };

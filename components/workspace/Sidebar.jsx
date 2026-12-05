@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { UserButton } from "@clerk/nextjs";
-import { FileText, Folder, Loader2, Plus } from "lucide-react";
+import { Bot, FileText, Folder, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
+import { UsageSheet } from "./UsageSheet";
 
-export function Sidebar({ projects, selectedId, busy, loading, onSelect, onCreate }) {
+export function Sidebar({ projects, selectedId, busy, loading, onSelect, onCreate, robotEnabled, onToggleRobot }) {
   const [name, setName] = useState("");
   const creating = busy === "project";
 
@@ -79,6 +80,16 @@ export function Sidebar({ projects, selectedId, busy, loading, onSelect, onCreat
           {creating ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Plus />}
         </Button>
       </form>
+
+      <div className="mt-4"><UsageSheet selectedId={selectedId} /></div>
+      <button type="button" role="switch" aria-checked={robotEnabled} onClick={onToggleRobot} className="mt-2 flex w-full items-center gap-2 rounded-lg border border-sidebar-muted/30 px-3 py-2.5 text-left text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <Bot className="size-4 shrink-0 text-sidebar-muted" aria-hidden="true" />
+        <span className="flex-1">Robot assistant</span>
+        <span className="text-xs text-sidebar-muted">{robotEnabled ? "On" : "Off"}</span>
+        <span aria-hidden="true" className={cn("relative h-5 w-9 rounded-full transition-colors", robotEnabled ? "bg-primary" : "bg-sidebar-muted/40")}>
+          <span className={cn("absolute top-0.5 size-4 rounded-full bg-white transition-transform", robotEnabled ? "translate-x-[18px]" : "translate-x-0.5")} />
+        </span>
+      </button>
 
       {/* Clerk's account menu (avatar + name, "Manage account", "Sign out") and the light/dark switch */}
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-sidebar-active px-2 pt-3 sm:mt-auto sm:pt-4">
